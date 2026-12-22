@@ -132,6 +132,19 @@ import torch
 from facenet_pytorch import MTCNN
 from PIL import Image
 
+# facenet-pytorch ships legacy (non-zip) checkpoints. PyTorch 2.6+ defaults
+# torch.load to weights_only=True, which refuses them, so default to False for
+# the library's own bundled/downloaded weight files.
+_torch_load = torch.load
+
+
+def _torch_load_compat(*args, **kwargs):
+    kwargs.setdefault("weights_only", False)
+    return _torch_load(*args, **kwargs)
+
+
+torch.load = _torch_load_compat
+
 SEED = 42
 random.seed(SEED)
 np.random.seed(SEED)
@@ -201,9 +214,14 @@ def detect_faces(image):
         return []
     found = []
     for box, prob in zip(boxes, probs):
-        if prob is None or not np.isfinite(prob) or prob < MIN_PROB:
+        if prob is None:
             continue
-        if not np.all(np.isfinite(box)):
+        prob = float(prob)
+        if not np.isfinite(prob) or prob < MIN_PROB:
+            continue
+        # MTCNN returns boxes as an object array; convert each one to floats.
+        box = np.asarray(box, dtype=float).reshape(-1)
+        if box.shape[0] != 4 or not np.all(np.isfinite(box)):
             continue
         found.append(tuple(float(v) for v in box))
     return found

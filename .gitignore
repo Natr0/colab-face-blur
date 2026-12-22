@@ -12,3 +12,5 @@ blurred_*
 *.avi
 *.mkv
 .DS_Store
+# README visuals are committed
+!docs/**/*.png
