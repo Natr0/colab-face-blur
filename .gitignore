@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+blurred_*
+*.png
+*.jpg
+*.jpeg
+*.mp4
+*.mov
+*.avi
+*.mkv
+.DS_Store

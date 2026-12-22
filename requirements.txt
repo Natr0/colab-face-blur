@@ -1,0 +1,11 @@
+# Colab already has torch, torchvision, pillow, numpy and matplotlib.
+# The notebook runs: %pip install -q -U facenet-pytorch opencv-python-headless
+facenet-pytorch>=2.5.3
+opencv-python-headless
+numpy
+pillow
+matplotlib
+
+# Local helper tests only need numpy:
+#   pip install numpy
+#   python -m unittest discover -s tests -t .
